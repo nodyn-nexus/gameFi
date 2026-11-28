@@ -783,7 +783,8 @@
         y: ship.y + Math.sin(a) * 46,
         vx: Math.cos(a) * 720,
         vy: Math.sin(a) * 720,
-        life: 1.1,
+        // Dura o tempo de atravessar o ecrã todo; some ao sair pela borda.
+        life: (W + 120) / 720,
       });
     }
     beep(880, 0.03, "square", 0.018);
