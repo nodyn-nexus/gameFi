@@ -1063,7 +1063,6 @@
     if (String(n) === String(p.correct)) {
       btn.classList.add("ok");
       window.Fx.play(btn, "pop");
-      window.Fx.confetti(run.tries === 0 ? 26 : 12);
       if (run.tries === 0) run.correct += 1;
       const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
       const okTalk = run.bonus ? praise + " Estrela extra!" : praise;
@@ -1208,7 +1207,6 @@
     paintCard(document.getElementById("clear-card"), god, rank);
     document.getElementById("clear-card").classList.add("pop");
     show("clear");
-    window.Fx.confetti(perfect ? 120 : 70);
     if (isSpokenRun()) talk(perfect ? "Fantástico! Carta dourada!" : "Muito bem! Templo concluído!");
   }
 

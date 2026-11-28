@@ -711,7 +711,6 @@
     el.levelupName.textContent = levelName(level);
     el.levelupScore.textContent = String(score);
     show("levelup");
-    if (window.Fx) window.Fx.confetti(70);
     persistRun();
     updateHud();
     beep(440, 0.1, "sine", 0.05);

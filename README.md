@@ -3,7 +3,7 @@
 Jogos para crianças, em português de Portugal. Abrem no browser (computador ou iPhone), sem instalar nada.
 
 - **Viali** — nave espacial por níveis (`viali/`).
-- **Plus** — números e letras pelos livros "Vamos!" do 1.º ano, com cartas Komidex (`plus/`).
+- **Plus** — números e letras, com cartas Komidex (`plus/`).
 
 As cartas ganhas no Plus dão poderes à nave do Viali.
 
