@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jogos" />
+  <meta name="theme-color" content="#2a1660" />
+  <title>Vamos jogar!</title>
+  <link rel="stylesheet" href="shared/base.css" />
+  <link rel="stylesheet" href="inicio.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <span style="left:8%;top:12%">⭐</span>
+    <span style="left:82%;top:8%">🌙</span>
+    <span style="left:70%;top:30%">✨</span>
+    <span style="left:14%;top:62%">🚀</span>
+    <span style="left:88%;top:70%">🪐</span>
+    <span style="left:40%;top:88%">✨</span>
+  </div>
+
+  <main id="app">
+    <!-- Quem vai jogar? -->
+    <section id="scr-players" class="screen" hidden>
+      <h1 class="title-xl">Quem vai jogar?</h1>
+      <div id="player-grid" class="player-grid"></div>
+      <div class="row">
+        <button id="btn-manage" class="btn glass small" type="button">Gerir jogadores</button>
+      </div>
+    </section>
+
+    <!-- Novo jogador -->
+    <section id="scr-new" class="screen" hidden>
+      <header class="top">
+        <button id="btn-new-back" class="icon-btn" type="button" aria-label="Voltar">←</button>
+        <h2>Novo jogador</h2>
+        <span class="top-gap"></span>
+      </header>
+      <form id="form-new" class="new-form panel-glass" autocomplete="off">
+        <label for="new-name">Como te chamas?</label>
+        <input id="new-name" type="text" maxlength="16" placeholder="O teu nome" autocomplete="nickname" />
+        <p class="label">Quantos anos tens?</p>
+        <div id="age-grid" class="age-grid"></div>
+        <p class="label">Escolhe o teu animal</p>
+        <div id="ava-grid" class="ava-grid"></div>
+        <p id="new-error" class="form-error" hidden></p>
+        <button class="btn green big" type="submit">Criar ✨</button>
+      </form>
+    </section>
+
+    <!-- Escolher jogo -->
+    <section id="scr-games" class="screen" hidden>
+      <header class="top">
+        <span id="me-chip"></span>
+        <button id="btn-switch" class="btn glass small" type="button">Trocar</button>
+      </header>
+      <h1 class="title-xl" id="hello">Olá!</h1>
+      <p class="sub">O que vamos jogar?</p>
+      <div class="games">
+        <a class="game viali" href="viali/index.html">
+          <span class="game-ico">🚀</span>
+          <span class="game-name">Viali</span>
+          <span class="game-tag">Nave espacial</span>
+          <span class="game-stat" id="stat-viali">Recorde 0</span>
+        </a>
+        <a class="game plus" href="plus/index.html">
+          <span class="game-ico">🏛️</span>
+          <span class="game-name">Plus</span>
+          <span class="game-tag">Números e letras</span>
+          <span class="game-stat" id="stat-plus">⭐ 0 · 🃏 0/16</span>
+        </a>
+      </div>
+      <p class="tip">As cartas que ganhas no Plus dão poderes à nave do Viali.</p>
+    </section>
+  </main>
+
+  <script src="shared/conta.js"></script>
+  <script src="inicio.js"></script>
+</body>
+</html>

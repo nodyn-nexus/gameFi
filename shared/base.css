@@ -1,0 +1,264 @@
+/* Estilos comuns aos jogos (ecrã inicial, Viali e Plus).
+   Letra arredondada, botões grandes com volume e animações para crianças. */
+
+:root {
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --white: #ffffff;
+  --ink: #fffaf0;
+  --ink-dark: #2b1d0e;
+  --muted: rgba(255, 250, 240, 0.72);
+  --gold: #ffc93c;
+  --gold-dark: #c98a00;
+  --green: #3ccf7a;
+  --green-dark: #1f9152;
+  --red: #ff5f6d;
+  --red-dark: #c2303e;
+  --blue: #3fa9ff;
+  --blue-dark: #1a6fc2;
+  --purple: #9b6bff;
+  --purple-dark: #6435c9;
+  --orange: #ff9a3c;
+  --orange-dark: #c9620f;
+  --pink: #ff7ac6;
+  --pink-dark: #c23f8a;
+  --glass: rgba(255, 255, 255, 0.14);
+  --glass-line: rgba(255, 255, 255, 0.28);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Botões ---------- */
+
+.btn {
+  --c: var(--gold);
+  --d: var(--gold-dark);
+  --t: var(--ink-dark);
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c);
+  color: var(--t);
+  font: 800 19px/1.1 var(--font);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--d), 0 10px 22px rgba(0, 0, 0, 0.28);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.btn:active:not([disabled]) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--d), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.btn[disabled] {
+  filter: grayscale(0.7) brightness(0.8);
+  cursor: default;
+}
+
+.btn.big {
+  min-height: 68px;
+  padding: 14px 38px;
+  font-size: 24px;
+}
+
+.btn.small {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+  box-shadow: 0 4px 0 var(--d), 0 6px 14px rgba(0, 0, 0, 0.22);
+}
+
+.btn.green { --c: var(--green); --d: var(--green-dark); --t: #fff; }
+.btn.blue { --c: var(--blue); --d: var(--blue-dark); --t: #fff; }
+.btn.purple { --c: var(--purple); --d: var(--purple-dark); --t: #fff; }
+.btn.red { --c: var(--red); --d: var(--red-dark); --t: #fff; }
+.btn.orange { --c: var(--orange); --d: var(--orange-dark); --t: #fff; }
+.btn.pink { --c: var(--pink); --d: var(--pink-dark); --t: #fff; }
+.btn.glass {
+  --c: rgba(255, 255, 255, 0.16);
+  --d: rgba(0, 0, 0, 0.28);
+  --t: var(--ink);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid var(--glass-line);
+}
+
+/* Botão redondo só com um ícone (voltar, Komidex, pausa). */
+.icon-btn {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid var(--glass-line);
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--ink);
+  font: 800 22px/1 var(--font);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  text-decoration: none;
+}
+
+.icon-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Peças pequenas ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 2px solid var(--glass-line);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.chip .ava {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--white);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.chip.plain {
+  padding: 8px 14px;
+}
+
+.panel-glass {
+  background: rgba(20, 14, 40, 0.62);
+  border: 2px solid var(--glass-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.title-xl {
+  font: 900 64px/0.95 var(--font);
+  letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #fff6c9 0%, #ffd34d 55%, #ff9a3c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- Animações ---------- */
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-10px); }
+  60% { transform: translateY(-4px); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(255, 201, 60, 0.75); }
+  100% { box-shadow: 0 0 0 18px rgba(255, 201, 60, 0); }
+}
+
+@keyframes fade-up {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--dx, 0px), 105vh, 0) rotate(720deg); opacity: 0.9; }
+}
+
+.pop { animation: pop 0.35s ease-out both; }
+.shake { animation: shake 0.45s ease both; }
+.bounce { animation: bounce 0.6s ease both; }
+.fade-up { animation: fade-up 0.35s ease-out both; }
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 50;
+}
+
+.confetti i {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 14px;
+  border-radius: 3px;
+  animation: confetti-fall 1.6s ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

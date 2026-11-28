@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Viali" />
+  <meta name="theme-color" content="#07070f" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Viali — Nave espacial</title>
+  <link rel="stylesheet" href="../shared/base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <div id="hud" hidden>
+      <div class="hud-row">
+        <div class="stat"><span class="label">Nível</span><span id="level">1</span></div>
+        <div class="stat"><span class="label">Pontos</span><span id="score">0</span></div>
+        <div class="stat"><span class="label">Onda</span><span id="wave">1</span></div>
+        <div class="stat"><span class="label">🏆</span><span id="best">0</span></div>
+      </div>
+      <div class="hp-wrap"><div id="hp-bar"></div></div>
+      <div class="ammo">
+        <span>💣 <strong id="bombs">3</strong></span>
+        <span>🚀 <strong id="warheads">2</strong></span>
+        <span>🛡️ <strong id="shields">2</strong></span>
+      </div>
+      <div id="toast"></div>
+    </div>
+
+    <div id="touch" hidden>
+      <button id="btn-pause-touch" type="button" aria-label="Pausa">⏸</button>
+      <div id="stick" aria-label="Mover">
+        <div id="stick-base">
+          <div id="stick-knob"></div>
+        </div>
+      </div>
+      <div id="touch-actions">
+        <div class="touch-row">
+          <button id="btn-bomb" type="button" aria-label="Bomba">💣</button>
+          <button id="btn-ogiva" type="button" aria-label="Ogiva">🚀</button>
+          <button id="btn-shield" type="button" aria-label="Escudo">🛡️</button>
+        </div>
+        <button id="btn-fire" type="button" aria-label="Disparar">🔥</button>
+      </div>
+    </div>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <div class="panel-top">
+          <a class="icon-btn" href="../index.html" aria-label="Início">🏠</a>
+          <span id="who"></span>
+        </div>
+        <h1 class="title-xl">Viali</h1>
+        <p class="tagline">🚀 Nave espacial · setor a setor</p>
+        <div class="menu-actions">
+          <button id="btn-continue" class="btn green big" type="button">Jogar</button>
+          <button id="btn-perks" class="btn purple" type="button">🃏 Bónus Komidex</button>
+          <button id="btn-player" class="btn glass small" type="button">Trocar jogador</button>
+        </div>
+        <details class="how">
+          <summary>Como se joga?</summary>
+          <ul class="keys">
+            <li>🕹️ Joystick à esquerda: mover e virar a nave</li>
+            <li>🔥 Disparar · 💣 bomba · 🚀 ogiva · 🛡️ escudo</li>
+            <li>📱 Deita o telemóvel para teres mais espaço</li>
+            <li class="desk">⌨️ WASD ou setas para mover, Espaço para disparar, B, O e E para bomba, ogiva e escudo</li>
+          </ul>
+        </details>
+        <a class="plus-link" href="../plus/index.html">🏛️ Ganhar cartas no Plus</a>
+      </div>
+    </div>
+
+    <div id="perks" class="overlay" hidden>
+      <div class="panel compact">
+        <h2>🃏 Bónus da nave</h2>
+        <p class="blurb">Cada carta ganha no Plus dá um poder à nave. A carta dourada dá o poder mais forte.</p>
+        <div id="perk-list" class="perk-list"></div>
+        <div class="menu-actions">
+          <a class="btn orange" href="../plus/index.html">🏛️ Ganhar cartas</a>
+          <button id="btn-perks-back" class="btn glass small" type="button">Voltar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pause" class="overlay" hidden>
+      <div class="panel compact">
+        <h2>⏸ Pausa</h2>
+        <div class="menu-actions">
+          <button id="btn-resume" class="btn green big" type="button">Continuar</button>
+          <button id="btn-quit" class="btn glass small" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="levelup" class="overlay" hidden>
+      <div class="panel compact">
+        <p class="big-emoji">🌟</p>
+        <h2 id="levelup-title">Nível 1</h2>
+        <p class="result" id="levelup-name"></p>
+        <p class="result muted">Pontos <strong id="levelup-score">0</strong></p>
+        <div class="menu-actions">
+          <button id="btn-next" class="btn green big" type="button">Próximo nível →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="over" class="overlay" hidden>
+      <div class="panel compact">
+        <p class="big-emoji">💥</p>
+        <h2>Nave abatida</h2>
+        <p class="result">Chegaste ao nível <strong id="over-level">1</strong></p>
+        <p class="result">Pontuação <strong id="over-score">0</strong></p>
+        <p class="result muted" id="over-best-note"></p>
+        <div class="menu-actions">
+          <button id="btn-retry" class="btn green big" type="button">Tentar de novo</button>
+          <button id="btn-menu" class="btn glass small" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../shared/conta.js"></script>
+  <script src="../shared/fx.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

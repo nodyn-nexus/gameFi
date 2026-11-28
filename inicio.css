@@ -1,0 +1,348 @@
+/* Ecrã inicial: escolher o jogador e o jogo. */
+
+html,
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+  background: radial-gradient(120% 80% at 50% 0%, #6a3cff 0%, #2a1660 45%, #120a2e 100%) fixed;
+  overflow-x: hidden;
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.sky span {
+  position: absolute;
+  font-size: 30px;
+  opacity: 0.55;
+  animation: float 4s ease-in-out infinite;
+}
+
+.sky span:nth-child(2n) {
+  animation-duration: 5.4s;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  min-height: 100dvh;
+  padding: calc(24px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  text-align: center;
+  animation: fade-up 0.35s ease-out both;
+}
+
+.title-xl {
+  font-size: clamp(40px, 11vw, 64px);
+  margin-top: 8px;
+}
+
+.sub {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--muted);
+  margin-top: -6px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.top h2 {
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.top-gap {
+  width: 50px;
+}
+
+/* ---------- Jogadores ---------- */
+
+.player-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.player {
+  position: relative;
+  appearance: none;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-radius: 26px;
+  padding: 18px 10px 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+  color: var(--ink);
+  font-family: var(--font);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+  animation: pop 0.35s ease-out both;
+}
+
+.player:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.player .ava {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 52px;
+  line-height: 1;
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.08);
+}
+
+.player .name {
+  font-size: 22px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.player .meta {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.player.add {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.player.add .ava {
+  background: var(--green);
+  color: #fff;
+  font-size: 48px;
+  font-weight: 900;
+}
+
+.player .del {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: var(--red);
+  color: #fff;
+  font: 900 20px/1 var(--font);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* ---------- Novo jogador ---------- */
+
+.new-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 16px 24px;
+  text-align: left;
+}
+
+.new-form label,
+.new-form .label {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.new-form input {
+  min-height: 60px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink-dark);
+  font: 800 24px/1 var(--font);
+  outline: none;
+}
+
+.new-form input:focus {
+  border-color: var(--gold);
+}
+
+.age-grid,
+.ava-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.age-grid button,
+.ava-grid button {
+  appearance: none;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  font: 900 22px/1 var(--font);
+  cursor: pointer;
+}
+
+.ava-grid button {
+  font-size: 30px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.age-grid button.on,
+.ava-grid button.on {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink-dark);
+  transform: scale(1.06);
+  box-shadow: 0 0 0 4px rgba(255, 201, 60, 0.35);
+}
+
+.form-error {
+  color: #ffd0d5;
+  background: rgba(255, 95, 109, 0.35);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-weight: 800;
+}
+
+.new-form .btn {
+  margin-top: 6px;
+}
+
+/* ---------- Jogos ---------- */
+
+.games {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.game {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 16px;
+  align-items: center;
+  text-align: left;
+  min-height: 150px;
+  padding: 20px 22px;
+  border-radius: 28px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  text-decoration: none;
+  overflow: hidden;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3), var(--shadow);
+  background-size: cover;
+  background-position: center;
+  animation: pop 0.4s ease-out both;
+}
+
+.game:active {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.game.viali {
+  background-image:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.25) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.2) 0 1.5px, transparent 2.5px),
+    linear-gradient(135deg, #1b2a6b 0%, #3a1c7a 55%, #b0306e 100%);
+}
+
+.game.plus {
+  background-image: linear-gradient(90deg, rgba(60, 30, 0, 0.82), rgba(60, 30, 0, 0.25)), url("plus/img/olympus-sky.jpg?v=2");
+  animation-delay: 0.08s;
+}
+
+.game-ico {
+  grid-row: 1 / 4;
+  font-size: 64px;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.3));
+  animation: float 3s ease-in-out infinite;
+}
+
+.game-name {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.game-tag {
+  font-size: 17px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+.game-stat {
+  justify-self: start;
+  margin-top: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.tip {
+  max-width: 420px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+@media (min-width: 640px) {
+  .games {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .game {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    min-height: 260px;
+  }
+
+  .game-ico {
+    grid-row: auto;
+    font-size: 84px;
+  }
+
+  .game-stat {
+    justify-self: center;
+  }
+}

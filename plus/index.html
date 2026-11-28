@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Plus" />
+  <meta name="theme-color" content="#2a1660" />
+  <title>Plus — Números e letras</title>
+  <link rel="stylesheet" href="../shared/base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Menu -->
+    <section id="screen-menu" class="screen">
+      <header class="bar">
+        <a class="icon-btn" href="../index.html" aria-label="Início">🏠</a>
+        <span id="who"></span>
+        <span id="stars" class="chip plain">⭐ 0</span>
+      </header>
+      <h1 class="title-xl">Plus</h1>
+      <p class="sub">Números no Olimpo · letras na selva</p>
+      <figure class="scene">
+        <img src="img/olympus-sky.jpg?v=2" alt="O Olimpo: palácio nas nuvens, céu dourado." />
+      </figure>
+      <div class="actions">
+        <button id="btn-start" class="btn green big" type="button">▶ Jogar</button>
+        <button id="btn-komidex-home" class="btn purple" type="button">🃏 Komidex</button>
+        <button id="btn-player" class="btn glass small" type="button">Trocar jogador</button>
+      </div>
+      <a class="back" href="../viali/index.html">🚀 Ir para a nave Viali</a>
+    </section>
+
+    <!-- Capítulos -->
+    <section id="screen-chapters" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-chapters-home" class="icon-btn" type="button" aria-label="Voltar">←</button>
+        <h2>O que vamos aprender?</h2>
+        <span class="bar-gap"></span>
+      </header>
+      <div id="chapters" class="chapters"></div>
+    </section>
+
+    <!-- Trilhos -->
+    <section id="screen-trails" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-trails-home" class="icon-btn" type="button" aria-label="Voltar">←</button>
+        <h2 id="trails-title">Trilhos</h2>
+        <button id="btn-trails-dex" class="icon-btn" type="button" aria-label="Komidex">🃏</button>
+      </header>
+      <p class="hint" id="trails-hint"></p>
+      <div id="trails" class="trails"></div>
+    </section>
+
+    <!-- Mapa do trilho -->
+    <section id="screen-map" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-map-home" class="icon-btn" type="button" aria-label="Voltar">←</button>
+        <h2 id="map-title">Trilho</h2>
+        <button id="btn-map-dex" class="icon-btn" type="button" aria-label="Komidex">🃏</button>
+      </header>
+      <figure class="scene slim">
+        <img id="map-scene" src="img/olympus-path.jpg?v=2" alt="Caminho de templos no Olimpo." />
+      </figure>
+      <p class="hint" id="map-hint"></p>
+      <div id="map" class="map"></div>
+    </section>
+
+    <!-- Jogar -->
+    <section id="screen-play" class="screen play" hidden>
+      <header class="bar">
+        <button id="btn-play-back" class="icon-btn" type="button" aria-label="Sair">✕</button>
+        <div id="progress" class="progress" aria-label="Progresso">
+          <span id="play-progress" class="sr">1/8</span>
+        </div>
+        <div id="hearts" class="hearts"></div>
+      </header>
+      <div class="stage">
+        <div id="companion" class="companion">
+          <div id="god-avatar" class="avatar"></div>
+          <div class="bubble">
+            <span id="play-god" class="god-name"></span>
+            <p id="god-line" class="line">Vamos!</p>
+          </div>
+        </div>
+        <div id="problem" class="problem-card">
+          <button id="btn-hear" class="hear" type="button" aria-label="Ouvir outra vez">🔊 Ouvir</button>
+          <p class="prompt" id="prompt">Quanto é</p>
+          <div class="sum" id="sum">3 + 4</div>
+          <p class="hint-line" id="hint-line" hidden></p>
+        </div>
+        <div id="answers" class="answers"></div>
+        <button id="btn-power" class="btn purple small power-btn" type="button" hidden></button>
+      </div>
+    </section>
+
+    <!-- Templo concluído -->
+    <section id="screen-clear" class="screen clear" hidden>
+      <p class="clear-kicker" id="clear-kicker">Templo concluído</p>
+      <div id="clear-stars" class="clear-stars"></div>
+      <h2 id="clear-title" class="clear-title">Zeus</h2>
+      <div id="clear-card" class="card gold"></div>
+      <p class="tag" id="clear-note"></p>
+      <div class="actions">
+        <button id="btn-clear-map" class="btn green big" type="button">Continuar →</button>
+        <button id="btn-clear-dex" class="btn purple small" type="button">🃏 Ver Komidex</button>
+      </div>
+    </section>
+
+    <!-- Komidex -->
+    <section id="screen-dex" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-dex-back" class="icon-btn" type="button" aria-label="Voltar">←</button>
+        <h2>🃏 Komidex</h2>
+        <span id="dex-count" class="chip plain">0/8</span>
+      </header>
+      <div id="dex-tabs" class="tabs"></div>
+      <p class="hint" id="dex-hint"></p>
+      <div id="dex-grid" class="dex"></div>
+    </section>
+
+    <!-- Uma carta -->
+    <section id="screen-card" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-card-back" class="icon-btn" type="button" aria-label="Voltar">←</button>
+        <h2 id="card-name">Zeus</h2>
+        <span class="bar-gap"></span>
+      </header>
+      <div id="card-hero" class="card-hero"></div>
+      <div class="card-info panel-glass">
+        <p class="title-line" id="card-title"></p>
+        <p class="lore" id="card-lore"></p>
+        <p class="power" id="card-power"></p>
+        <p class="power viali" id="card-viali"></p>
+      </div>
+    </section>
+  </div>
+  <script src="../shared/conta.js"></script>
+  <script src="../shared/fx.js"></script>
+  <script src="palavras.js"></script>
+  <script src="escola.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
