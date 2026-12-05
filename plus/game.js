@@ -707,7 +707,7 @@
       return "Começa no " + big + " e conta mais " + small + ".";
     }
     if (p.op === "sub") return "Começa no " + p.a + " e conta " + p.b + " para trás.";
-    if (p.op === "mul") return p.b + " grupos de " + p.a + ": " + Array(Math.min(p.b, 6)).fill(p.a).join(" + ") + (p.b > 6 ? " + …" : "") + ".";
+    if (p.op === "mul") return p.b + (p.b === 1 ? " grupo de " : " grupos de ") + p.a + ": " + Array(Math.min(p.b, 6)).fill(p.a).join(" + ") + (p.b > 6 ? " + …" : "") + ".";
     return "Reparte " + p.a + " por " + p.b + " grupos iguais. Quantos ficam em cada um?";
   }
 

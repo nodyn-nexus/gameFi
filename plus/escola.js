@@ -80,31 +80,42 @@
     return shuffle(Array.from(set));
   }
 
+  // Singular ou plural pelo número: pl(1, "voou", "voaram") -> "voou".
+  function pl(k, one, many) {
+    return k === 1 ? one : many;
+  }
+
+  // Número com o nome certo: qty(1, "vela", "velas") -> "1 vela"; qty(3, ...) -> "3 velas".
+  function qty(k, one, many) {
+    return k + " " + pl(k, one, many);
+  }
+
   // Histórias curtas, como no livro. Com números grandes só as que fazem sentido.
+  // O número vem sempre com o nome (e o verbo) no singular ou no plural certo.
   function storyAdd(a, b) {
-    const who = pick(KIDS);
+    const who = cap(pick(KIDS));
     const small = [
-      { e: "🎂", t: "O bolo tem " + a + " velas. " + cap(who) + " põe mais " + b + ". Quantas velas tem o bolo?" },
-      { e: "🐟", t: "No aquário há " + a + " peixes. Chegam mais " + b + ". Quantos peixes há agora?" },
-      { e: "🛗", t: "No elevador estão " + a + " pessoas. Entram mais " + b + ". Quantas pessoas estão no elevador?" },
+      { e: "🎂", t: "O bolo tem " + qty(a, "vela", "velas") + ". " + who + " põe mais " + qty(b, "vela", "velas") + ". Quantas velas tem o bolo?" },
+      { e: "🐟", t: "No aquário há " + qty(a, "peixe", "peixes") + ". " + pl(b, "Chega", "Chegam") + " mais " + qty(b, "peixe", "peixes") + ". Quantos peixes há agora?" },
+      { e: "🛗", t: "No elevador " + pl(a, "está", "estão") + " " + qty(a, "pessoa", "pessoas") + ". " + pl(b, "Entra", "Entram") + " mais " + qty(b, "pessoa", "pessoas") + ". Quantas pessoas estão no elevador?" },
     ];
     const any = [
-      { e: "🃏", t: cap(who) + " tem " + a + " cromos. Ganha mais " + b + ". Quantos cromos tem agora?" },
-      { e: "📖", t: cap(who) + " leu " + a + " páginas. Depois leu mais " + b + ". Quantas páginas leu?" },
+      { e: "🃏", t: who + " tem " + qty(a, "cromo", "cromos") + ". Ganha mais " + qty(b, "cromo", "cromos") + ". Quantos cromos tem agora?" },
+      { e: "📖", t: who + " leu " + qty(a, "página", "páginas") + ". Depois leu mais " + qty(b, "página", "páginas") + ". Quantas páginas leu?" },
     ];
     return pick(a + b <= 12 ? small.concat(any) : any);
   }
 
   function storySub(a, b) {
-    const who = pick(KIDS);
+    const who = cap(pick(KIDS));
     const small = [
-      { e: "🎈", t: "Havia " + a + " balões. Voaram " + b + ". Quantos balões ficaram?" },
-      { e: "🍪", t: cap(who) + " tinha " + a + " bolachas. Comeu " + b + ". Quantas bolachas ficaram?" },
-      { e: "🐦", t: "Na árvore estavam " + a + " pássaros. Voaram " + b + ". Quantos pássaros ficaram?" },
+      { e: "🎈", t: "Havia " + qty(a, "balão", "balões") + ". " + pl(b, "Voou", "Voaram") + " " + qty(b, "balão", "balões") + ". Quantos balões ficaram?" },
+      { e: "🍪", t: who + " tinha " + qty(a, "bolacha", "bolachas") + ". Comeu " + qty(b, "bolacha", "bolachas") + ". Quantas bolachas ficaram?" },
+      { e: "🐦", t: "Na árvore " + pl(a, "estava", "estavam") + " " + qty(a, "pássaro", "pássaros") + ". " + pl(b, "Voou", "Voaram") + " " + qty(b, "pássaro", "pássaros") + ". Quantos pássaros ficaram?" },
     ];
     const any = [
-      { e: "🔵", t: cap(who) + " tinha " + a + " berlindes. Perdeu " + b + ". Quantos berlindes ficaram?" },
-      { e: "🃏", t: cap(who) + " tinha " + a + " cromos. Deu " + b + " a um amigo. Quantos cromos ficaram?" },
+      { e: "🔵", t: who + " tinha " + qty(a, "berlinde", "berlindes") + ". Perdeu " + qty(b, "berlinde", "berlindes") + ". Quantos berlindes ficaram?" },
+      { e: "🃏", t: who + " tinha " + qty(a, "cromo", "cromos") + ". Deu " + qty(b, "cromo", "cromos") + " a um amigo. Quantos cromos ficaram?" },
     ];
     return pick(a <= 12 ? small.concat(any) : any);
   }
@@ -218,10 +229,10 @@
       if (r < 0.75) {
         const item = pick(ITEMS);
         const a = randInt(1, 9);
-        return q(emojis(item, a), "Há " + a + " " + item.many + ". " + quantos(item) + " faltam para fazer dez?", 10 - a, numChoices(10 - a, 3, 0, 10), "Uma dezena são 10. Conta quantos faltam.", "count");
+        return q(emojis(item, a), "Há " + qty(a, item.one, item.many) + ". " + quantos(item) + " faltam para fazer dez?", 10 - a, numChoices(10 - a, 3, 0, 10), "Uma dezena são 10. Conta quantos faltam.", "count");
       }
       const u = randInt(0, 9);
-      return q("1 dezena e " + u + " unidades", "Uma dezena e " + u + " unidades. Que número é?", 10 + u, numChoices(10 + u, 4, 0, 20), "Uma dezena são 10. Junta as unidades.", "story");
+      return q("1 dezena e " + qty(u, "unidade", "unidades"), "Uma dezena e " + qty(u, "unidade", "unidades") + ". Que número é?", 10 + u, numChoices(10 + u, 4, 0, 20), "Uma dezena são 10. Junta as unidades.", "story");
     }
     if (key === "f") {
       if (r < 0.35) return addQ(20, "plain");
@@ -262,18 +273,18 @@
       }
       const d = randInt(2, 9);
       const u = randInt(0, 9);
-      return q(d + " dezenas e " + u + " unidades", d + " dezenas e " + u + " unidades. Que número é?", d * 10 + u, numChoices(d * 10 + u, 11, 1, 100), "Cada dezena são 10.", "story");
+      return q(qty(d, "dezena", "dezenas") + " e " + qty(u, "unidade", "unidades"), qty(d, "dezena", "dezenas") + " e " + qty(u, "unidade", "unidades") + ". Que número é?", d * 10 + u, numChoices(d * 10 + u, 11, 1, 100), "Cada dezena são 10.", "story");
     }
     if (key === "i") {
       if (r < 0.3) {
         const a = randInt(1, 8);
         const b = randInt(1, 10 - a);
-        return q(a * 10 + " + " + b * 10, "Quanto é " + a * 10 + " mais " + b * 10 + "?", (a + b) * 10, tensChoices((a + b) * 10),a + " dezenas mais " + b + " dezenas.");
+        return q(a * 10 + " + " + b * 10, "Quanto é " + a * 10 + " mais " + b * 10 + "?", (a + b) * 10, tensChoices((a + b) * 10),qty(a, "dezena", "dezenas") + " mais " + qty(b, "dezena", "dezenas") + ".");
       }
       if (r < 0.55) {
         const a = randInt(2, 10);
         const b = randInt(1, a - 1);
-        return q(a * 10 + " − " + b * 10, "Quanto é " + a * 10 + " menos " + b * 10 + "?", (a - b) * 10, tensChoices((a - b) * 10),a + " dezenas menos " + b + " dezenas.");
+        return q(a * 10 + " − " + b * 10, "Quanto é " + a * 10 + " menos " + b * 10 + "?", (a - b) * 10, tensChoices((a - b) * 10),qty(a, "dezena", "dezenas") + " menos " + qty(b, "dezena", "dezenas") + ".");
       }
       if (r < 0.75) {
         const a = randInt(1, 9) * 10;
