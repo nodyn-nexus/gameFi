@@ -15,7 +15,7 @@
   const AVATAR_GROUPS = [
     { id: "animais", name: "Animais", list: ["🦊", "🐼", "🦁", "🐸", "🐙", "🦄", "🐯", "🐨", "🐧", "🦖", "🐬", "🦉"] },
     { id: "monstrinhos", name: "Monstrinhos", list: ["🐉", "🐲", "👾", "👻", "🤖", "👽", "🦕", "🧌", "🐛", "🦂", "🦇", "🦑"] },
-    { id: "princesas", name: "Princesas", list: ["👸", "👸🏻", "👸🏽", "👸🏾", "👸🏿", "🧚‍♀️", "🧜‍♀️", "🧝‍♀️", "🧙‍♀️", "🦸‍♀️", "👑", "💃"] },
+    { id: "princesas", name: "Princesas", list: ["👸", "🧚‍♀️", "🧜‍♀️", "🧝‍♀️", "🧙‍♀️", "🦸‍♀️", "👑", "💃", "🏰", "🦢", "💎", "🪄"] },
   ];
   const AVATARS = AVATAR_GROUPS.flatMap((g) => g.list);
 
