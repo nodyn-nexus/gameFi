@@ -145,7 +145,7 @@
     const r = mode || pick(["plain", "plain", "pics", "story"]);
     if (r === "pics" && maxSum <= 10) {
       const item = pick(ITEMS);
-      return q(emojis(item, a) + " + " + emojis(item, b), "Junta as " + (item.g === "f" ? "duas" : "dois") + " partes. " + quantos(item) + " " + item.many + " há?", a + b, numChoices(a + b, 3, 0, maxSum + 3), hint, "count");
+      return q(emojis(item, a) + " + " + emojis(item, b), "Junta as duas partes. " + quantos(item) + " " + item.many + " há?", a + b, numChoices(a + b, 3, 0, maxSum + 3), hint, "count");
     }
     if (r === "story") {
       const s = storyAdd(a, b);
@@ -261,7 +261,7 @@
     if (key === "h") {
       if (r < 0.3) {
         const n = randInt(1, 96);
-        return q(n + "  " + (n + 1) + "  _  " + (n + 3), "Que número falta? " + n + ", " + (n + 1) + ", e depois?", n + 2, numChoices(n + 2, 3, 1, 100), "Conta um a um a partir do " + n + ".");
+        return q(n + "  " + (n + 1) + "  _  " + (n + 3), n + ", " + (n + 1) + ", qual é?, " + (n + 3) + ". Que número falta?", n + 2, numChoices(n + 2, 3, 1, 100), "Conta um a um a partir do " + n + ".");
       }
       if (r < 0.55) {
         const n = randInt(1, 89);

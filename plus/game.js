@@ -1025,7 +1025,7 @@
     setHearts(run.hearts);
     document.getElementById("hint-line").hidden = true;
     if (p.kind === "school") return showSchoolQuestion(p);
-    document.getElementById("god-line").textContent = word ? "Ouve e toca." : run.god.line;
+    document.getElementById("god-line").textContent = word ? "Ouve e toca." : opLine(run.trail.op, run.god);
     document.getElementById("prompt").textContent = word
       ? p.prompt
       : p.kind === "missing" ? "Qual é o número que falta?" : "Quanto é?";
@@ -1050,6 +1050,17 @@
     freshCard();
     if (word) talk(fullQuestionSay(p));
     else stopTalk();
+  }
+
+  // A frase do deus tem de bater com a conta: o Zeus não diz "junta" numa subtração.
+  const OP_LINE = {
+    sub: "Tira e vê quantos ficam.",
+    mul: "Grupos iguais. Quantos são ao todo?",
+    div: "Reparte em partes iguais.",
+  };
+
+  function opLine(op, god) {
+    return OP_LINE[op] || god.line;
   }
 
   const PRAISE = ["Boa!", "Certo!", "Muito bem!", "Isso!", "Fantástico!", "Brilhante!"];

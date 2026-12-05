@@ -177,6 +177,16 @@
   }));
   const ALL = Object.keys(BANK);
 
+  // Palavras verdadeiras que não estão no banco. Servem para "Que letra falta?":
+  // uma letra errada nunca pode formar outra palavra (VACA/FACA, TENDA/LENDA, MOCHO/MOLHO).
+  const MORE_WORDS = ("alho anda bala bata bela bico bola bois bombo bota cama caca calo capo caro casa cinco cisco " +
+    "coala cola copa corro cota crus data dei deve dose doze dão ela ele faca fada fala fenda feia gama gata gato " +
+    "ioga jato jota lado lata lei lenda lente leve liso lombo louro maca mala mal malga marco mas mata maça mesa mola " +
+    "molho nata nicho nota nua não oco olha olho osso par parco pata pela pena pente pois polo porte rala rato renda " +
+    "roca rola roça rua saca sala sela selo sete sola talo tato taça tela toca toco toda tombo topo tosse tua tão " +
+    "vaca venda vão voga vos zinco").split(" ");
+  const DICT = new Set(ALL.concat(MORE_WORDS));
+
   const LETTER_NAME = {
     a: "á", b: "bê", c: "cê", d: "dê", e: "é", f: "éfe", g: "guê", h: "agá", i: "i", j: "jota",
     k: "capa", l: "éle", m: "éme", n: "éne", o: "ó", p: "pê", q: "quê", r: "érre", s: "ésse",
@@ -271,7 +281,9 @@
     if (!w) return null;
     const m = w.match(t.gap);
     const shown = w.slice(0, m.index) + "_".repeat(m[0].length) + w.slice(m.index + m[0].length);
-    const wrong = shuffle(t.pool.filter((x) => x !== m[0])).slice(0, 3);
+    const fill = (x) => w.slice(0, m.index) + x + w.slice(m.index + m[0].length);
+    const wrong = shuffle(t.pool.filter((x) => x !== m[0] && !DICT.has(fill(x)))).slice(0, 3);
+    if (wrong.length < 3) return null;
     const many = m[0].length > 1;
     return item(many ? "Que letras faltam?" : "Que letra falta?", up(shown),
       "A palavra é " + w + ". " + (many ? "Que letras faltam?" : "Que letra falta?"), up(m[0]), wrong.map(up), false);
