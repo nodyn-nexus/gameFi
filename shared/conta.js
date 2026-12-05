@@ -11,7 +11,13 @@
   const OLD_VIALI_BEST = "vi-ship-best";
   const AGE_MIN = 3;
   const AGE_MAX = 14;
-  const AVATARS = ["🦊", "🐼", "🦁", "🐸", "🐙", "🦄", "🐯", "🐨", "🐧", "🦖", "🐬", "🦉"];
+  // Avatares em três categorias. São desenhos gerais (emoji), sem personagens com marca.
+  const AVATAR_GROUPS = [
+    { id: "animais", name: "Animais", list: ["🦊", "🐼", "🦁", "🐸", "🐙", "🦄", "🐯", "🐨", "🐧", "🦖", "🐬", "🦉"] },
+    { id: "monstrinhos", name: "Monstrinhos", list: ["🐉", "🐲", "👾", "👻", "🤖", "👽", "🦕", "🧌", "🐛", "🦂", "🦇", "🦑"] },
+    { id: "princesas", name: "Princesas", list: ["👸", "👸🏻", "👸🏽", "👸🏾", "👸🏿", "🧚‍♀️", "🧜‍♀️", "🧝‍♀️", "🧙‍♀️", "🦸‍♀️", "👑", "💃"] },
+  ];
+  const AVATARS = AVATAR_GROUPS.flatMap((g) => g.list);
 
   function readJson(key) {
     try {
@@ -134,6 +140,7 @@
     AGE_MIN,
     AGE_MAX,
     AVATARS,
+    AVATAR_GROUPS,
     VIALI_PERKS,
     // 0 = sem carta, 1 = carta normal, 2 = carta dourada.
     cardLevel(p, id) {
@@ -162,7 +169,8 @@
       const a = cleanAge(age);
       if (!clean) return { error: "Escreve o nome." };
       if (a == null) return { error: "Escolhe a idade." };
-      const ava = AVATARS.includes(avatar) ? avatar : AVATARS[store.players.length % AVATARS.length];
+      const first = AVATAR_GROUPS[0].list;
+      const ava = AVATARS.includes(avatar) ? avatar : first[store.players.length % first.length];
       let p = store.players.find((x) => sameName(x.name, clean));
       if (p) {
         p.age = a;

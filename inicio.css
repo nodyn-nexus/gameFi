@@ -399,3 +399,31 @@ body {
   font-weight: 900;
   color: var(--green);
 }
+
+/* Separadores dos bonecos: Animais, Monstrinhos, Princesas. */
+.ava-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.ava-tabs button {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 900 14px/1.1 var(--font);
+  cursor: pointer;
+}
+
+.ava-tabs button.on {
+  background: var(--gold);
+  color: var(--ink-dark);
+}

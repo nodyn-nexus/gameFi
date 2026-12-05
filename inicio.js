@@ -8,6 +8,7 @@
   let managing = false;
   let pickAge = null;
   let pickAva = null;
+  let avaGroup = 0;
 
   function show(name) {
     Object.keys(screens).forEach((k) => { screens[k].hidden = k !== name; });
@@ -68,7 +69,9 @@
   function openNew() {
     managing = false;
     pickAge = null;
-    pickAva = Conta.AVATARS[Conta.players().length % Conta.AVATARS.length];
+    avaGroup = 0;
+    const first = Conta.AVATAR_GROUPS[0].list;
+    pickAva = first[Conta.players().length % first.length];
     $("new-name").value = "";
     $("new-error").hidden = true;
     renderPickers();
@@ -84,12 +87,21 @@
       b.addEventListener("click", () => { pickAge = a; renderPickers(); });
       ages.appendChild(b);
     }
+    // Separadores: Animais, Monstrinhos e Princesas.
+    const tabs = $("ava-tabs");
+    tabs.innerHTML = "";
+    Conta.AVATAR_GROUPS.forEach((g, i) => {
+      const b = el("button", i === avaGroup ? "on" : "", g.list[0] + " " + g.name);
+      b.type = "button";
+      b.addEventListener("click", () => { avaGroup = i; renderPickers(); });
+      tabs.appendChild(b);
+    });
     const avas = $("ava-grid");
     avas.innerHTML = "";
-    Conta.AVATARS.forEach((a) => {
+    Conta.AVATAR_GROUPS[avaGroup].list.forEach((a) => {
       const b = el("button", a === pickAva ? "on" : "", a);
       b.type = "button";
-      b.setAttribute("aria-label", "Animal " + a);
+      b.setAttribute("aria-label", Conta.AVATAR_GROUPS[avaGroup].name + " " + a);
       b.addEventListener("click", () => { pickAva = a; renderPickers(); });
       avas.appendChild(b);
     });
