@@ -1058,3 +1058,14 @@ body {
   .trail { padding: 12px; }
   .t-name { font-size: 17px; }
 }
+
+/* Aviso da nave no fim do templo. */
+.nave-note {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(63, 169, 255, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  font-size: 17px;
+  font-weight: 900;
+  text-align: center;
+}

@@ -23,6 +23,7 @@
         <div class="stat"><span class="label">Pontos</span><span id="score">0</span></div>
         <div class="stat"><span class="label">Onda</span><span id="wave">1</span></div>
         <div class="stat"><span class="label">🏆</span><span id="best">0</span></div>
+        <div class="stat" id="time-stat" hidden><span class="label">⏱</span><span id="time-left">15:00</span></div>
       </div>
       <div class="hp-wrap"><div id="hp-bar"></div></div>
       <div class="ammo">
@@ -58,6 +59,7 @@
         </div>
         <h1 class="title-xl">Viali</h1>
         <p class="tagline">🚀 Nave espacial · setor a setor</p>
+        <p class="nave-status" id="nave-status" hidden></p>
         <div class="menu-actions">
           <button id="btn-continue" class="btn green big" type="button">Jogar</button>
           <button id="btn-perks" class="btn purple" type="button">🃏 Bónus Komidex</button>
@@ -85,6 +87,25 @@
           <a class="btn orange" href="../plus/index.html">🏛️ Ganhar cartas</a>
           <button id="btn-perks-back" class="btn glass small" type="button">Voltar</button>
         </div>
+      </div>
+    </div>
+
+    <div id="lock" class="overlay" hidden>
+      <div class="panel compact">
+        <p class="big-emoji">🔒</p>
+        <h2 id="lock-title">A nave está a descansar</h2>
+        <p class="blurb" id="lock-text"></p>
+        <div class="lock-dots" id="lock-dots"></div>
+        <div class="menu-actions">
+          <a class="btn orange big" href="../plus/index.html">🏛️ Ir ao Plus</a>
+          <button id="btn-lock-pin" class="btn glass small" type="button">🔑 Código dos pais</button>
+          <button id="btn-lock-back" class="btn glass small" type="button">Menu</button>
+        </div>
+        <form id="pin-form" class="pin-form" hidden autocomplete="off">
+          <input id="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="Código dos pais" />
+          <button class="btn green small" type="submit">Desbloquear</button>
+        </form>
+        <p class="pin-msg" id="pin-msg" hidden></p>
       </div>
     </div>
 

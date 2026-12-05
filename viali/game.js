@@ -225,6 +225,84 @@
     best = d ? d.best || 0 : 0;
     el.best.textContent = String(best);
     document.getElementById("btn-perks").textContent = "🃏 Bónus Komidex · " + activePerks().length + "/" + Conta.VIALI_PERKS.length;
+    const status = document.getElementById("nave-status");
+    const left = Conta.naveLeft(p);
+    status.hidden = left === Infinity;
+    if (left !== Infinity) {
+      status.classList.toggle("locked", left <= 0);
+      status.textContent = left > 0
+        ? "⏱ Tens " + fmtTime(left) + " de nave hoje"
+        : "🔒 Faz mais " + Conta.templesToNext(p) + (Conta.templesToNext(p) === 1 ? " templo" : " templos") + " no Plus para jogar";
+    }
+  }
+
+  // ---------- Tempo de nave (regra dos pais) ----------
+  let naveSaveT = 0;
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  function naveLeft() {
+    return Conta.naveLeft(currentPlayer());
+  }
+
+  // Ecrã de bloqueio: sem tempo, mostra quantos templos faltam no Plus.
+  function showLock(timeUp) {
+    const p = currentPlayer();
+    const r = Conta.rules();
+    const falta = Conta.templesToNext(p);
+    document.getElementById("lock-title").textContent = timeUp ? "O tempo da nave acabou" : "A nave está a descansar";
+    document.getElementById("lock-text").textContent =
+      (timeUp ? "Muito bem a pilotar! " : "") +
+      "Cada " + r.temples + " templos no Plus dão " + r.minutes + " minutos de nave. " +
+      "Faltam " + falta + (falta === 1 ? " templo." : " templos.");
+    const dots = document.getElementById("lock-dots");
+    dots.innerHTML = "";
+    const done = r.temples - falta;
+    for (let i = 0; i < r.temples; i++) {
+      const d = document.createElement("span");
+      d.className = i < done ? "on" : "";
+      d.textContent = "🏛️";
+      dots.appendChild(d);
+    }
+    document.getElementById("pin-form").hidden = true;
+    document.getElementById("pin-msg").hidden = true;
+    resetPad();
+    show("lock");
+  }
+
+  // Só deixa entrar no jogo se ainda houver tempo de nave.
+  function canFly() {
+    if (naveLeft() > 0) return true;
+    showLock(false);
+    return false;
+  }
+
+  // Conta o tempo a jogar; quando acaba, guarda o jogo e mostra o bloqueio.
+  function tickNave(dt) {
+    const p = currentPlayer();
+    if (naveLeft() === Infinity) {
+      document.getElementById("time-stat").hidden = true;
+      return;
+    }
+    Conta.useNave(p, dt);
+    const left = naveLeft();
+    const stat = document.getElementById("time-stat");
+    stat.hidden = false;
+    stat.classList.toggle("low", left < 60);
+    document.getElementById("time-left").textContent = fmtTime(left);
+    naveSaveT += dt;
+    if (naveSaveT > 5) {
+      naveSaveT = 0;
+      Conta.save();
+    }
+    if (left <= 0) {
+      persistRun();
+      state = "pause";
+      showLock(true);
+    }
   }
 
   function renderPerks() {
@@ -569,7 +647,8 @@
     el.pause.hidden = which !== "pause";
     el.over.hidden = which !== "over";
     el.levelup.hidden = which !== "levelup";
-    el.hud.hidden = which === "menu" || which === "perks";
+    document.getElementById("lock").hidden = which !== "lock";
+    el.hud.hidden = which === "menu" || which === "perks" || which === "lock";
     el.touch.hidden = !isTouch || which !== "play";
   }
 
@@ -611,6 +690,7 @@
   }
 
   function startGame() {
+    if (!canFly()) return;
     ensureAudio();
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     state = "play";
@@ -626,6 +706,7 @@
       location.href = HOME + "#jogadores";
       return;
     }
+    if (!canFly()) return;
     ensureAudio();
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     state = "play";
@@ -1750,6 +1831,7 @@
       updateProjectiles(dt);
       updateEnemies(dt);
       updatePickups(dt);
+      tickNave(dt);
     }
     updateFx(dt);
     draw();
@@ -1880,6 +1962,41 @@
   window.addEventListener("blur", () => {
     keys.clear();
     resetPad();
+    Conta.save();
+  });
+  window.addEventListener("pagehide", () => Conta.save());
+
+  // Bloqueio: código dos pais e voltar ao menu.
+  document.getElementById("btn-lock-back").addEventListener("click", () => {
+    state = "menu";
+    refreshMenu();
+    show("menu");
+  });
+  document.getElementById("btn-lock-pin").addEventListener("click", () => {
+    const msg = document.getElementById("pin-msg");
+    if (!Conta.rules().hasPin) {
+      msg.textContent = "Um adulto tem de criar o código no ecrã inicial, em Gerir jogadores → Regras da nave.";
+      msg.hidden = false;
+      return;
+    }
+    document.getElementById("pin-form").hidden = false;
+    document.getElementById("pin-input").value = "";
+    document.getElementById("pin-input").focus();
+  });
+  document.getElementById("pin-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("pin-msg");
+    if (Conta.unlockToday(currentPlayer(), document.getElementById("pin-input").value)) {
+      document.getElementById("pin-form").hidden = true;
+      state = "menu";
+      refreshMenu();
+      show("menu");
+      toast("Nave desbloqueada até ao fim do dia");
+    } else {
+      msg.textContent = "Código errado.";
+      msg.hidden = false;
+      document.getElementById("pin-input").value = "";
+    }
   });
 
   document.getElementById("btn-continue").addEventListener("click", continueGame);
@@ -1893,6 +2010,7 @@
     location.href = HOME + "#jogadores";
   });
   document.getElementById("btn-resume").addEventListener("click", () => {
+    if (!canFly()) return;
     persistRun();
     state = "play";
     show("play");
@@ -1904,6 +2022,7 @@
     show("menu");
   });
   document.getElementById("btn-next").addEventListener("click", () => {
+    if (!canFly()) return;
     startNextLevel();
     persistRun();
   });

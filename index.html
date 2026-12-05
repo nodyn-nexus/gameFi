@@ -29,6 +29,7 @@
       <div id="player-grid" class="player-grid"></div>
       <div class="row">
         <button id="btn-manage" class="btn glass small" type="button">Gerir jogadores</button>
+        <button id="btn-rules" class="btn glass small" type="button" hidden>🔑 Regras da nave</button>
       </div>
     </section>
 
@@ -48,6 +49,34 @@
         <div id="ava-grid" class="ava-grid"></div>
         <p id="new-error" class="form-error" hidden></p>
         <button class="btn green big" type="submit">Criar ✨</button>
+      </form>
+    </section>
+
+    <!-- Regras da nave (para o adulto) -->
+    <section id="scr-rules" class="screen" hidden>
+      <header class="top">
+        <button id="btn-rules-back" class="icon-btn" type="button" aria-label="Voltar">←</button>
+        <h2>Regras da nave</h2>
+        <span class="top-gap"></span>
+      </header>
+      <form id="form-gate" class="new-form panel-glass" autocomplete="off" hidden>
+        <label for="gate-pin">Código dos pais</label>
+        <input id="gate-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" />
+        <p id="gate-error" class="form-error" hidden>Código errado.</p>
+        <button class="btn green" type="submit">Entrar</button>
+      </form>
+      <form id="form-rules" class="new-form panel-glass" autocomplete="off" hidden>
+        <p class="rules-intro">No telemóvel, a nave Viali é um prémio: primeiro aprende-se no Plus.</p>
+        <p class="label">Templos no Plus para ganhar tempo</p>
+        <div id="pick-temples" class="pick-row"></div>
+        <p class="label">Minutos de nave que ganham</p>
+        <div id="pick-minutes" class="pick-row"></div>
+        <label class="check"><input id="rule-everywhere" type="checkbox" /> Também no computador</label>
+        <label for="rule-pin" id="rule-pin-label">Criar código dos pais (4 números)</label>
+        <input id="rule-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" />
+        <p id="rules-error" class="form-error" hidden></p>
+        <button class="btn green big" type="submit">Guardar</button>
+        <p id="rules-ok" class="rules-ok" hidden>Guardado ✓</p>
       </form>
     </section>
 

@@ -65,6 +65,50 @@
 
   let store = load();
 
+  // ---------- Regras da nave (definidas por um adulto) ----------
+  // Por dia: cada `temples` templos concluídos no Plus dão `minutes` minutos de nave.
+  // O código dos pais desbloqueia a nave até ao fim do dia.
+  // Por omissão a regra só vale no telemóvel e no tablet.
+  const RULE_DEFAULTS = { pin: null, temples: 4, minutes: 15, everywhere: false };
+
+  function rules() {
+    store.rules = Object.assign({}, RULE_DEFAULTS, store.rules || {});
+    return store.rules;
+  }
+
+  // O código não fica guardado tal como se escreve.
+  function hashPin(pin) {
+    let h = 2166136261;
+    const s = "gameFi:" + pin;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+
+  // Contas do dia do jogador: templos feitos, segundos de nave usados, desbloqueio.
+  function today(p) {
+    if (!p) return { date: todayKey(), temples: 0, used: 0, unlocked: false };
+    if (!p.today || p.today.date !== todayKey()) {
+      p.today = { date: todayKey(), temples: 0, used: 0, unlocked: false };
+    }
+    return p.today;
+  }
+
+  function isTouchDevice() {
+    try {
+      return window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+    } catch (err) {
+      return false;
+    }
+  }
+
   // Bónus que cada carta Komidex (ganha no Plus) dá no Viali.
   // Carta normal = nível 1, carta dourada = nível 2.
   const VIALI_PERKS = [
@@ -152,6 +196,67 @@
     cards(p) {
       return p && p.plus && p.plus.cards ? Object.keys(p.plus.cards).length : 0;
     },
+    // ---------- Regras da nave ----------
+    rules() {
+      return Object.assign({}, rules(), { pin: undefined, hasPin: !!rules().pin });
+    },
+    setRules(changes) {
+      const r = rules();
+      ["temples", "minutes"].forEach((k) => {
+        const n = Math.round(Number(changes[k]));
+        if (Number.isFinite(n) && n > 0) r[k] = n;
+      });
+      if (typeof changes.everywhere === "boolean") r.everywhere = changes.everywhere;
+      Conta.save();
+    },
+    setPin(pin) {
+      if (!/^\d{4}$/.test(String(pin))) return false;
+      rules().pin = hashPin(pin);
+      Conta.save();
+      return true;
+    },
+    checkPin(pin) {
+      const r = rules();
+      return !!r.pin && hashPin(pin) === r.pin;
+    },
+    // A regra vale neste aparelho?
+    gateApplies() {
+      return rules().everywhere || isTouchDevice();
+    },
+    today(p) {
+      return today(p);
+    },
+    // Um templo concluído no Plus conta para a nave de hoje.
+    addTemple(p) {
+      if (!p) return;
+      today(p).temples += 1;
+      Conta.save();
+    },
+    // Segundos de nave que ainda faltam hoje (Infinity se não há limite).
+    naveLeft(p) {
+      if (!Conta.gateApplies()) return Infinity;
+      const t = today(p);
+      if (t.unlocked) return Infinity;
+      const r = rules();
+      const earned = Math.floor(t.temples / r.temples) * r.minutes * 60;
+      return Math.max(0, earned - t.used);
+    },
+    // Templos que faltam para ganhar o próximo bocado de nave.
+    templesToNext(p) {
+      const r = rules();
+      return r.temples - (today(p).temples % r.temples);
+    },
+    useNave(p, seconds) {
+      if (!p || !Conta.gateApplies()) return;
+      today(p).used += seconds;
+    },
+    unlockToday(p, pin) {
+      if (!Conta.checkPin(pin)) return false;
+      today(p).unlocked = true;
+      Conta.save();
+      return true;
+    },
+
     // Nos jogos: sem jogador escolhido, volta ao ecrã inicial.
     require(homeUrl) {
       const p = Conta.current();

@@ -478,3 +478,68 @@ h2 {
     height: 72px;
   }
 }
+
+/* ---------- Tempo de nave (regra dos pais) ---------- */
+
+.nave-status {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(92, 225, 255, 0.35);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.nave-status.locked {
+  border-color: rgba(255, 154, 60, 0.6);
+  color: #ffd2b8;
+}
+
+#time-stat.low span:last-child {
+  color: #ff9a3c;
+}
+
+.lock-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 6px;
+  font-size: 30px;
+}
+
+.lock-dots span {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.lock-dots span.on {
+  filter: none;
+}
+
+.pin-form {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pin-form input {
+  width: 130px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.92);
+  color: #2b1d0e;
+  font: 900 24px/1 var(--font);
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.pin-msg {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffd2b8;
+}

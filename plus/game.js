@@ -1202,6 +1202,8 @@
     const opened = save.trails[run.trail.id] || 1;
     if (run.level >= opened) save.trails[run.trail.id] = Math.min(gods.length, run.level + 1);
     persist();
+    // Cada templo concluído conta para o tempo de nave de hoje.
+    Conta.addTemple(currentPlayer());
     const stars = perfect ? 3 : run.mistakes <= 2 ? 2 : 1;
     const starBox = document.getElementById("clear-stars");
     starBox.innerHTML = "";
@@ -1217,8 +1219,22 @@
       : "Libertaste " + god.name + ". Acerta tudo à primeira para a carta dourada.") + " " + vialiPerkText(god.id, rank);
     paintCard(document.getElementById("clear-card"), god, rank);
     document.getElementById("clear-card").classList.add("pop");
+    const nave = document.getElementById("clear-nave");
+    nave.textContent = naveNote();
+    nave.hidden = !nave.textContent;
     show("clear");
     if (isSpokenRun()) talk(perfect ? "Fantástico! Carta dourada!" : "Muito bem! Templo concluído!");
+  }
+
+  // Frase sobre a nave Viali no fim do templo (só onde a regra da nave vale).
+  function naveNote() {
+    const p = currentPlayer();
+    if (!p || !Conta.gateApplies() || Conta.today(p).unlocked) return "";
+    const r = Conta.rules();
+    const t = Conta.today(p);
+    if (t.temples % r.temples === 0) return "🚀 Ganhaste " + r.minutes + " minutos de nave!";
+    const falta = Conta.templesToNext(p);
+    return "🚀 Mais " + falta + (falta === 1 ? " templo" : " templos") + " para ganhares " + r.minutes + " minutos de nave.";
   }
 
   function goMapHome() {

@@ -4,7 +4,7 @@
 
   const Conta = window.Conta;
   const $ = (id) => document.getElementById(id);
-  const screens = { players: $("scr-players"), new: $("scr-new"), games: $("scr-games") };
+  const screens = { players: $("scr-players"), new: $("scr-new"), games: $("scr-games"), rules: $("scr-rules") };
   let managing = false;
   let pickAge = null;
   let pickAva = null;
@@ -61,6 +61,7 @@
     grid.appendChild(add);
     $("btn-manage").hidden = Conta.players().length === 0;
     $("btn-manage").textContent = managing ? "Pronto" : "Gerir jogadores";
+    $("btn-rules").hidden = !managing && Conta.players().length > 0;
   }
 
   // ---------- Novo jogador ----------
@@ -125,13 +126,95 @@
     chipBox.appendChild(Conta.chip(p));
     $("hello").textContent = "Olá, " + p.name + "!";
     const best = p.viali && p.viali.best ? p.viali.best : 0;
-    $("stat-viali").textContent = "🏆 Recorde " + best;
+    const left = Conta.naveLeft(p);
+    $("stat-viali").textContent = left === Infinity
+      ? "🏆 Recorde " + best
+      : left > 0
+        ? "⏱ " + Math.ceil(left / 60) + " min de nave hoje"
+        : "🔒 Mais " + Conta.templesToNext(p) + " templos no Plus";
     $("stat-plus").textContent = "⭐ " + Conta.stars(p) + " · 🃏 " + Conta.cards(p) + "/16";
   }
 
   $("btn-switch").addEventListener("click", () => {
     renderPlayers();
     show("players");
+  });
+
+  // ---------- Regras da nave (para o adulto) ----------
+  let pickTemples = 4;
+  let pickMinutes = 15;
+
+  function openRules() {
+    $("gate-pin").value = "";
+    $("gate-error").hidden = true;
+    const hasPin = Conta.rules().hasPin;
+    $("form-gate").hidden = !hasPin;
+    $("form-rules").hidden = hasPin;
+    if (!hasPin) fillRules();
+    show("rules");
+  }
+
+  function fillRules() {
+    const r = Conta.rules();
+    pickTemples = r.temples;
+    pickMinutes = r.minutes;
+    $("rule-everywhere").checked = r.everywhere;
+    $("rule-pin").value = "";
+    $("rule-pin-label").textContent = r.hasPin ? "Mudar o código (deixa vazio para manter)" : "Criar código dos pais (4 números)";
+    $("rules-error").hidden = true;
+    $("rules-ok").hidden = true;
+    renderPicks();
+  }
+
+  function renderPicks() {
+    const row = (box, values, cur, set) => {
+      box.innerHTML = "";
+      values.forEach((v) => {
+        const b = el("button", v === cur ? "on" : "", String(v));
+        b.type = "button";
+        b.addEventListener("click", () => { set(v); renderPicks(); });
+        box.appendChild(b);
+      });
+    };
+    row($("pick-temples"), [2, 3, 4, 5, 6, 8], pickTemples, (v) => { pickTemples = v; });
+    row($("pick-minutes"), [5, 10, 15, 20, 30, 45], pickMinutes, (v) => { pickMinutes = v; });
+  }
+
+  $("btn-rules").addEventListener("click", openRules);
+  $("btn-rules-back").addEventListener("click", () => {
+    renderPlayers();
+    show("players");
+  });
+  $("form-gate").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!Conta.checkPin($("gate-pin").value)) {
+      $("gate-error").hidden = false;
+      $("gate-pin").value = "";
+      return;
+    }
+    $("form-gate").hidden = true;
+    $("form-rules").hidden = false;
+    fillRules();
+  });
+  $("form-rules").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const pin = $("rule-pin").value.trim();
+    const err = $("rules-error");
+    if (!Conta.rules().hasPin && !/^\d{4}$/.test(pin)) {
+      err.textContent = "Escolhe um código com 4 números.";
+      err.hidden = false;
+      return;
+    }
+    if (pin && !Conta.setPin(pin)) {
+      err.textContent = "O código tem de ter 4 números.";
+      err.hidden = false;
+      return;
+    }
+    Conta.setRules({ temples: pickTemples, minutes: pickMinutes, everywhere: $("rule-everywhere").checked });
+    err.hidden = true;
+    $("rule-pin").value = "";
+    $("rule-pin-label").textContent = "Mudar o código (deixa vazio para manter)";
+    $("rules-ok").hidden = false;
   });
 
   // ---------- Arranque ----------
