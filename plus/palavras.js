@@ -326,12 +326,36 @@
     return item(ask, up(w), w + ". " + ask, up(d), wrong.map(up), false);
   }
 
+  // A voz do sistema lê mal sons soltos ("ai", "ão", "õe"): diz-se antes
+  // uma palavra conhecida com esse som.
+  const SOUND_EXAMPLES = {
+    ai: ["pai", "caixa", "baixo"],
+    au: ["pau", "mau", "aula"],
+    ei: ["rei", "lei", "leite"],
+    eu: ["meu", "seu", "pneu"],
+    oi: ["boi", "foi", "noite"],
+    ou: ["ouro", "touro", "sou"],
+    "ão": ["pão", "cão", "mão"],
+    "ãe": ["mãe", "pães", "cães"],
+    "õe": ["põe", "limões", "leões"],
+    "ãos": ["mãos", "irmãos"],
+    "ões": ["leões", "balões", "limões"],
+    "ães": ["cães", "pães"],
+  };
+
+  // Uma palavra de exemplo para o som, que não seja nenhuma das escolhas.
+  function soundExample(d, avoid) {
+    const list = SOUND_EXAMPLES[d] || [d];
+    return list.find((x) => !(avoid || []).includes(x)) || list[0];
+  }
+
   function qDiphWord(t) {
     const d = pick(t.set.filter((x) => t.list.some((w) => w.includes(x))));
     const w = pick(t.list.filter((x) => x.includes(d)));
     const wrong = others(3, (x) => !t.set.some((s) => x.includes(s)), [w]);
     if (wrong.length < 3) return null;
-    return item("Qual tem " + up(d) + "?", "🔊", "Qual palavra tem o som " + d + "?", up(w), wrong.map(up), true);
+    const ex = soundExample(d, [w].concat(wrong));
+    return item("Qual tem " + up(d) + "?", "🔊", "Qual palavra tem o mesmo som que " + ex + "?", up(w), wrong.map(up), true);
   }
 
   function makeVowels() {
@@ -409,6 +433,11 @@
   window.Palavras = {
     TRAILS,
     make,
+    // Como dizer um som solto em voz alta: "o som de pão".
+    soundSay(token) {
+      const d = String(token).toLocaleLowerCase("pt-PT");
+      return SOUND_EXAMPLES[d] ? "o som de " + SOUND_EXAMPLES[d][0] : null;
+    },
     icon(word) {
       const w = String(word).toLocaleLowerCase("pt-PT");
       return BANK[w] ? BANK[w].icon : "";

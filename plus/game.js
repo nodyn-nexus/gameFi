@@ -553,12 +553,32 @@
 
   let speakVoice = null;
 
+  // Escolhe a voz: primeiro português de Portugal (as boas primeiro),
+  // só depois outra voz em português.
+  const PT_PT_NAMES = /joana|catarina|helia|hélia|duarte|raquel|fernanda|cristiano|ines|inês/i;
+
+  function voiceScore(v) {
+    const lang = (v.lang || "").toLowerCase().replace("_", "-");
+    let score = 0;
+    if (lang === "pt-pt") score += 100;
+    else if (lang.startsWith("pt")) score += 10;
+    else return -1;
+    if (PT_PT_NAMES.test(v.name)) score += 20;
+    if (/enhanced|premium|natural|neural|melhorad/i.test(v.name)) score += 15;
+    if (/brasil|brazil|luciana|felipe|francisca|antonio|pt-br/i.test(v.name + " " + v.lang)) score -= 50;
+    if (v.localService) score += 2;
+    return score;
+  }
+
   function loadVoices() {
     if (!window.speechSynthesis) return;
     const voices = speechSynthesis.getVoices();
-    speakVoice = voices.find((v) => v.lang === "pt-PT")
-      || voices.find((v) => (v.lang || "").toLowerCase().startsWith("pt"))
-      || null;
+    let best = null;
+    voices.forEach((v) => {
+      const sc = voiceScore(v);
+      if (sc >= 0 && (!best || sc > voiceScore(best))) best = v;
+    });
+    speakVoice = best;
   }
 
   if (window.speechSynthesis) {
@@ -611,7 +631,15 @@
 
   function speakLabel(s) {
     const u = String(s).toLocaleUpperCase("pt-PT");
-    return LETTER_NAME[u] || String(s).toLocaleLowerCase("pt-PT");
+    if (LETTER_NAME[u]) return LETTER_NAME[u];
+    // Sons soltos (ditongos) dizem-se com uma palavra: "o som de pão".
+    const sound = window.Palavras && window.Palavras.soundSay(s);
+    if (sound) return sound;
+    // Grupos de letras (RR, NH, CH, QU, BR...) dizem-se letra a letra: "éne agá".
+    if (/^[A-ZÇ]{2,3}$/.test(u) && (!/[AEIOU]/.test(u) || u === "QU" || u === "GU")) {
+      return u.split("").map((c) => LETTER_NAME[c] || c).join(" ");
+    }
+    return String(s).toLocaleLowerCase("pt-PT");
   }
 
   function wordIcon(s) {
