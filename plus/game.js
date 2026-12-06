@@ -619,6 +619,12 @@
     if (n > 20 && n < 100 && (n % 10 === 1 || n % 10 === 2)) return TENS[Math.floor(n / 10)] + " e " + femNumber(n % 10);
     return String(n);
   }
+  // Resposta de "Quantas velas?" ou "Quantas sílabas?": diz "duas", não "dois".
+  function sayAnswer(p, label) {
+    const ask = (p.say || "") + " " + (p.prompt || "");
+    return label && /^\d+$/.test(label) && /\bQuantas\b/i.test(ask) ? femNumber(Number(label)) : label;
+  }
+
   function sayNumbers(text) {
     return String(text).replace(/\b(\d+) ([A-Za-zÀ-ÿ]+)/g, (m, num, word) =>
       FEM_WORD.test(word) ? femNumber(Number(num)) + " " + word : m);
@@ -745,7 +751,7 @@
     if (p.kind === "school") return p.say;
     if (p.kind !== "words") return speakMath(p);
     if (!needsReadAnswers(p)) return p.say;
-    return p.say + " " + p.choices.map(speakLabel).filter(Boolean).join(". ") + ".";
+    return p.say + " " + p.choices.map((c) => sayAnswer(p, speakLabel(c))).filter(Boolean).join(". ") + ".";
   }
 
   function symbolOf(op) {
@@ -1183,7 +1189,7 @@
         good.hidden = false;
         good.classList.add("ok", "reveal");
       }
-      const shown = p.kind === "words" ? speakLabel(p.correct) : String(p.correct);
+      const shown = sayAnswer(p, p.kind === "words" ? speakLabel(p.correct) : String(p.correct));
       const right = "A resposta certa é " + p.correct + ".";
       document.getElementById("god-line").textContent = right;
       const spoken = shown ? "A resposta certa é " + shown + "." : "Olha, a resposta certa está a verde.";
@@ -1206,7 +1212,9 @@
   // passa à pergunta seguinte. Nas contas fica calada e só espera um pouco.
   function afterChoice(text, fn, wait) {
     const min = wait || (text.indexOf("A resposta") === 0 ? 900 : 650);
-    if (!isSpokenRun()) {
+    // Os elogios ("Boa!", "Certo!") ficam só escritos; fala-se a resposta certa.
+    const isAnswer = /^(A resposta|Olha)/.test(text);
+    if (!isSpokenRun() || !isAnswer) {
       stopTalk();
       setTimeout(fn, min);
       return;
