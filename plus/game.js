@@ -586,32 +586,59 @@
     speechSynthesis.addEventListener("voiceschanged", loadVoices);
   }
 
+  // O iPhone só deixa falar depois de um toque da criança. No primeiro toque em
+  // qualquer sítio dizemos uma frase vazia; a partir daí a voz pode falar sozinha.
+  let voiceUnlocked = false;
+  function unlockVoice() {
+    if (voiceUnlocked || !window.speechSynthesis) return;
+    voiceUnlocked = true;
+    try {
+      const u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    } catch (e) { /* sem voz */ }
+  }
+  ["touchend", "pointerup", "click", "keydown"].forEach((ev) =>
+    document.addEventListener(ev, unlockVoice, { capture: true, passive: true }));
+
+  let talkId = 0;
+  let lastUtter = null; // guardada para o Safari não a apagar a meio
   function stopTalk() {
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    talkId += 1;
+    if (!window.speechSynthesis) return;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
   }
 
   function talk(text, done) {
-    if (!text || !window.speechSynthesis) {
-      if (done) done();
-      return;
-    }
-    stopTalk();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = (speakVoice && speakVoice.lang) || "pt-PT";
-    if (speakVoice) u.voice = speakVoice;
-    // Velocidade e tom normais: abrandar e subir o tom deixava a voz mais artificial.
-    u.rate = 0.95;
-    u.pitch = 1;
     let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
       if (done) done();
     };
+    if (!text || !window.speechSynthesis) return finish();
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    stopTalk();
+    const id = talkId;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = (speakVoice && speakVoice.lang) || "pt-PT";
+    if (speakVoice) u.voice = speakVoice;
+    // Velocidade e tom normais: abrandar e subir o tom deixava a voz mais artificial.
+    u.rate = 0.95;
+    u.pitch = 1;
     u.onend = finish;
     u.onerror = finish;
-    speechSynthesis.speak(u);
-    setTimeout(finish, Math.min(8000, 900 + String(text).length * 70));
+    lastUtter = u;
+    const go = () => {
+      if (id !== talkId) return finish();
+      // O Safari às vezes fica "em pausa" depois de cancelar.
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      speechSynthesis.speak(u);
+    };
+    // Falar logo a seguir a cancelar perde a frase no iPhone: espera um pouco.
+    if (busy) setTimeout(go, 120);
+    else go();
+    setTimeout(finish, Math.min(9000, 1200 + String(text).length * 75));
   }
 
   function sayThen(text, fn) {
@@ -1038,7 +1065,7 @@
     box.innerHTML = "";
     p.choices.forEach((n) => box.appendChild(answerButton(n, false)));
     freshCard();
-    stopTalk();
+    askAloud();
   }
 
   function nextQuestion() {
@@ -1077,7 +1104,7 @@
     box.innerHTML = "";
     p.choices.forEach((n) => box.appendChild(answerButton(n, word)));
     freshCard();
-    stopTalk();
+    askAloud();
   }
 
   // A frase do deus tem de bater com a conta: o Zeus não diz "junta" numa subtração.
@@ -1124,6 +1151,7 @@
       window.Fx.play(btn, "shake");
       const again = "Quase! Tenta outra vez.";
       document.getElementById("god-line").textContent = again;
+      if (isSpokenRun()) talk(again);
       buttons.forEach((b) => { if (b !== btn) b.disabled = false; });
       run.busy = false;
     } else {
@@ -1157,10 +1185,32 @@
     }
   }
 
-  // A voz só fala quando a criança toca em "Ouvir"; aqui só se espera um pouco.
+  // Nos trilhos falados, a voz diz o elogio (ou a resposta certa) e só depois
+  // passa à pergunta seguinte. Nas contas fica calada e só espera um pouco.
   function afterChoice(text, fn, wait) {
+    const min = wait || (text.indexOf("A resposta") === 0 ? 900 : 650);
+    if (!isSpokenRun()) {
+      stopTalk();
+      setTimeout(fn, min);
+      return;
+    }
+    const t0 = Date.now();
+    const p = run.problem;
+    talk(text, () => {
+      setTimeout(() => {
+        if (run && run.problem === p && !screens.play.hidden) fn();
+      }, Math.max(150, min - (Date.now() - t0)));
+    });
+  }
+
+  // Lê a pergunta nova sozinha (o botão Ouvir repete).
+  function askAloud() {
+    if (!isSpokenRun()) return stopTalk();
+    const p = run.problem;
     stopTalk();
-    setTimeout(fn, wait || (text.indexOf("A resposta") === 0 ? 900 : 650));
+    setTimeout(() => {
+      if (run && run.problem === p && !screens.play.hidden && !run.busy) talk(fullQuestionSay(p));
+    }, 350);
   }
 
   function usePower() {
