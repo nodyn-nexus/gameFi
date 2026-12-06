@@ -1015,6 +1015,8 @@
 
   function freshCard() {
     window.Fx.play(document.getElementById("problem"), "pop");
+    // O botão Ouvir dá um salto a cada pergunta nova, para a criança se lembrar dele.
+    if (isSpokenRun()) setTimeout(() => window.Fx.play(document.getElementById("btn-hear"), "bounce"), 350);
   }
 
   function showSchoolQuestion(p) {
@@ -1036,7 +1038,7 @@
     box.innerHTML = "";
     p.choices.forEach((n) => box.appendChild(answerButton(n, false)));
     freshCard();
-    talk(p.say);
+    stopTalk();
   }
 
   function nextQuestion() {
@@ -1075,8 +1077,7 @@
     box.innerHTML = "";
     p.choices.forEach((n) => box.appendChild(answerButton(n, word)));
     freshCard();
-    if (word) talk(fullQuestionSay(p));
-    else stopTalk();
+    stopTalk();
   }
 
   // A frase do deus tem de bater com a conta: o Zeus não diz "junta" numa subtração.
@@ -1125,7 +1126,6 @@
       document.getElementById("god-line").textContent = again;
       buttons.forEach((b) => { if (b !== btn) b.disabled = false; });
       run.busy = false;
-      if (isSpokenRun()) talk(again);
     } else {
       // Segunda errada: perde um coração e vê a resposta certa.
       btn.classList.add("bad");
@@ -1157,9 +1157,10 @@
     }
   }
 
+  // A voz só fala quando a criança toca em "Ouvir"; aqui só se espera um pouco.
   function afterChoice(text, fn, wait) {
-    if (isSpokenRun()) sayThen(text, fn);
-    else setTimeout(fn, wait || (text.indexOf("A resposta") === 0 ? 900 : 650));
+    stopTalk();
+    setTimeout(fn, wait || (text.indexOf("A resposta") === 0 ? 900 : 650));
   }
 
   function usePower() {
@@ -1186,10 +1187,8 @@
     } else if (kind === "hint") {
       const h = document.getElementById("hint-line");
       h.hidden = false;
-      const said = p.kind === "words" ? speakLabel(p.correct) : null;
       const msg = p.kind === "words" ? "A resposta é " + p.correct + "." : p.kind === "school" ? p.hint : mathHint(p);
       h.textContent = "💡 " + msg;
-      if (isSpokenRun()) talk(p.kind === "words" ? (said ? "A resposta é " + said + "." : "Olha a dica.") : msg);
     } else if (kind === "clue") {
       const h = document.getElementById("hint-line");
       h.hidden = false;
@@ -1251,7 +1250,6 @@
     nave.textContent = naveNote();
     nave.hidden = !nave.textContent;
     show("clear");
-    if (isSpokenRun()) talk(perfect ? "Fantástico! Carta dourada!" : "Muito bem! Templo concluído!");
   }
 
   // Frase sobre a nave Viali no fim do templo (só onde a regra da nave vale).
@@ -1315,10 +1313,13 @@
     renderMap();
     show("map");
   });
-  document.getElementById("btn-hear").addEventListener("click", () => {
+  function hearQuestion() {
     if (!run || !run.problem || !isSpokenRun()) return;
     talk(fullQuestionSay(run.problem));
-  });
+  }
+  document.getElementById("btn-hear").addEventListener("click", hearQuestion);
+  // Tocar na pergunta (por exemplo no 🔊 grande) também a lê.
+  document.getElementById("sum").addEventListener("click", hearQuestion);
   document.getElementById("btn-power").addEventListener("click", usePower);
   document.getElementById("btn-clear-map").addEventListener("click", () => {
     renderMap();

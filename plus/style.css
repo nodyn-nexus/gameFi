@@ -1069,3 +1069,8 @@ body {
   font-weight: 900;
   text-align: center;
 }
+
+/* Nas perguntas lidas em voz alta, tocar na pergunta também a lê. */
+.play-words .sum {
+  cursor: pointer;
+}
