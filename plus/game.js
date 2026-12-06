@@ -744,7 +744,7 @@
       return p.a + " " + s + " " + missing + " = " + right;
     }
     const left = p.a + " " + s + " " + p.b;
-    return withAnswer ? left + " = " + p.correct : left;
+    return left + " = " + (withAnswer ? p.correct : "___");
   }
 
   // Pista da Atena: mostra o caminho, sem dar o resultado.
@@ -1059,7 +1059,8 @@
         if (i > 0) sum.appendChild(el("span", "plus-sign", "+"));
         sum.appendChild(el("span", "grp", part));
       });
-    } else sum.textContent = p.show;
+    } else if (/^\d+ [+−×÷] \d+$/.test(p.show)) sum.textContent = p.show + " = ___";
+    else sum.textContent = p.show;
     const box = document.getElementById("answers");
     box.className = "answers" + (p.choices.length === 2 ? " two" : "");
     box.innerHTML = "";
