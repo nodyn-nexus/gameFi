@@ -609,7 +609,23 @@
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
   }
 
+  // A voz lê "2 velas" como "dois velas": antes de palavras femininas,
+  // os números acabados em 1 ou 2 passam a "uma"/"duas" por extenso.
+  const FEM_WORD = /^(bolachas?|dezenas?|estrelas?|flor|flores|joaninhas?|maçãs?|pessoas?|páginas?|unidades?|velas?|cartas?|horas?|vezes|letras?|palavras?|casas?|bolas?|caixas?|crianças?|meninas?|ovelhas?|galinhas?|abelhas?|borboletas?)$/i;
+  const TENS = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"];
+  function femNumber(n) {
+    if (n === 1) return "uma";
+    if (n === 2) return "duas";
+    if (n > 20 && n < 100 && (n % 10 === 1 || n % 10 === 2)) return TENS[Math.floor(n / 10)] + " e " + femNumber(n % 10);
+    return String(n);
+  }
+  function sayNumbers(text) {
+    return String(text).replace(/\b(\d+) ([A-Za-zÀ-ÿ]+)/g, (m, num, word) =>
+      FEM_WORD.test(word) ? femNumber(Number(num)) + " " + word : m);
+  }
+
   function talk(text, done) {
+    if (text) text = sayNumbers(text);
     let finished = false;
     const finish = () => {
       if (finished) return;
