@@ -164,6 +164,35 @@
     },
   ];
 
+  // Grupos de letras não se dizem em voz alta (a voz lê-os letra a letra e confunde):
+  // a pergunta falada usa antes uma palavra de exemplo com o mesmo som.
+  const SPOKEN_EXAMPLES = {
+    "ca, co, cu": ["casa", "cama", "copo"],
+    "rr": ["carro", "torre", "burro"],
+    "r entre vogais": ["pera", "girafa", "barata"],
+    "ar, er, ir, or, ur": ["mar", "flor", "porco"],
+    "ga, go, gu": ["gato", "galo", "gota"],
+    "gue, gui": ["guitarra", "foguete", "águia"],
+    "ge, gi": ["girafa", "gelo", "gelado"],
+    "ss": ["pássaro", "osso", "massa"],
+    "ce, ci": ["cebola", "cinco", "cinema"],
+    "ça, ço, çu": ["maçã", "laço", "palhaço"],
+    "as, es, is, os, us": ["lápis", "escola", "mosca"],
+    "s entre vogais": ["casa", "rosa", "vaso"],
+    "az, ez, iz, oz, uz": ["nariz", "luz", "arroz"],
+    "ch": ["chave", "chuva", "chá"],
+    "al, el, il, ol, ul": ["sol", "mel", "papel"],
+    "an, en, in, on, un": ["onda", "ponte", "dente"],
+    "am, em, im, om, um": ["pombo", "tambor", "pudim"],
+    "nh": ["ninho", "unha", "aranha"],
+    "lh": ["olho", "folha", "milho"],
+    "br, cr, dr, gr, pr, tr, vr": ["cobra", "livro", "tigre"],
+    "bl, cl, fl, gl, pl, tl": ["flor", "planta", "bloco"],
+  };
+  TRAILS.forEach((tr) => tr.temples.forEach((t) => {
+    if (SPOKEN_EXAMPLES[t.name]) t.ex = SPOKEN_EXAMPLES[t.name];
+  }));
+
   // ---------- Banco de palavras (tirado dos templos) ----------
   const BANK = {};
   TRAILS.forEach((tr) => tr.temples.forEach((t) => {
@@ -265,7 +294,15 @@
     const first = base(w)[0];
     const wrong = others(3, (x) => base(x)[0] !== first, [w]);
     if (wrong.length < 3) return null;
-    return item("Qual começa com " + somText(t) + "?", "🔊", "Qual palavra começa com " + somText(t) + "?", up(w), wrong.map(up), true);
+    const ex = exampleFor(t, [w].concat(wrong));
+    const say = ex ? "Qual palavra começa como " + ex + "?" : "Qual palavra começa com " + somText(t) + "?";
+    return item("Qual começa com " + somText(t) + "?", "🔊", say, up(w), wrong.map(up), true);
+  }
+
+  // Palavra de exemplo do templo que não seja nenhuma das escolhas.
+  function exampleFor(t, avoid) {
+    if (!t.ex) return null;
+    return t.ex.find((x) => !avoid.includes(x)) || null;
   }
 
   function qHas(t) {
@@ -273,7 +310,11 @@
     if (!w) return null;
     const wrong = others(3, (x) => lacks(t, x), [w]);
     if (wrong.length < 3) return null;
-    return item("Qual tem " + somText(t) + "?", "🔊", "Qual palavra tem " + somText(t) + "?", up(w), wrong.map(up), true);
+    const ex = exampleFor(t, [w].concat(wrong));
+    const say = t.kind === "kwy"
+      ? "Qual palavra tem a letra capa, dâblio ou ípsilon?"
+      : ex ? "Qual palavra tem o mesmo som que " + ex + "?" : "Qual palavra tem " + somText(t) + "?";
+    return item("Qual tem " + somText(t) + "?", "🔊", say, up(w), wrong.map(up), true);
   }
 
   function qGap(t) {

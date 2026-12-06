@@ -599,8 +599,9 @@
     const u = new SpeechSynthesisUtterance(text);
     u.lang = (speakVoice && speakVoice.lang) || "pt-PT";
     if (speakVoice) u.voice = speakVoice;
-    u.rate = 0.86;
-    u.pitch = 1.06;
+    // Velocidade e tom normais: abrandar e subir o tom deixava a voz mais artificial.
+    u.rate = 0.95;
+    u.pitch = 1;
     let finished = false;
     const finish = () => {
       if (finished) return;
@@ -629,16 +630,14 @@
     T: "tê", U: "u", V: "vê", W: "dâblio", X: "xis", Y: "ípsilon", Z: "zê", "Ç": "cê de cedilha",
   };
 
+  // Como dizer uma resposta em voz alta. Letras sozinhas dizem-se pelo nome;
+  // palavras dizem-se normalmente. Sons soltos (ÃO, AI) e grupos de letras (RR, NH)
+  // não se dizem: a voz lê-os mal e soletrar confunde. Aí devolve null.
   function speakLabel(s) {
     const u = String(s).toLocaleUpperCase("pt-PT");
     if (LETTER_NAME[u]) return LETTER_NAME[u];
-    // Sons soltos (ditongos) dizem-se com uma palavra: "o som de pão".
-    const sound = window.Palavras && window.Palavras.soundSay(s);
-    if (sound) return sound;
-    // Grupos de letras (RR, NH, CH, QU, BR...) dizem-se letra a letra: "éne agá".
-    if (/^[A-ZÇ]{2,3}$/.test(u) && (!/[AEIOU]/.test(u) || u === "QU" || u === "GU")) {
-      return u.split("").map((c) => LETTER_NAME[c] || c).join(" ");
-    }
+    if (window.Palavras && window.Palavras.soundSay(s)) return null;
+    if (/^[A-ZÇ]{2,3}$/.test(u) && (!/[AEIOU]/.test(u) || u === "QU" || u === "GU")) return null;
     return String(s).toLocaleLowerCase("pt-PT");
   }
 
@@ -703,7 +702,7 @@
     if (p.kind === "school") return p.say;
     if (p.kind !== "words") return speakMath(p);
     if (!needsReadAnswers(p)) return p.say;
-    return p.say + " " + p.choices.map(speakLabel).join(". ") + ".";
+    return p.say + " " + p.choices.map(speakLabel).filter(Boolean).join(". ") + ".";
   }
 
   function symbolOf(op) {
@@ -1140,9 +1139,9 @@
         good.classList.add("ok", "reveal");
       }
       const shown = p.kind === "words" ? speakLabel(p.correct) : String(p.correct);
-      const right = "A resposta certa é " + (p.kind === "words" ? p.correct : shown) + ".";
+      const right = "A resposta certa é " + p.correct + ".";
       document.getElementById("god-line").textContent = right;
-      const spoken = "A resposta certa é " + shown + ".";
+      const spoken = shown ? "A resposta certa é " + shown + "." : "Olha, a resposta certa está a verde.";
       if (run.hearts <= 0) {
         afterChoice(spoken + " Descansa e tenta outra vez.", () => {
           stopTalk();
@@ -1187,9 +1186,10 @@
     } else if (kind === "hint") {
       const h = document.getElementById("hint-line");
       h.hidden = false;
-      const msg = p.kind === "words" ? "A resposta é " + speakLabel(p.correct) + "." : p.kind === "school" ? p.hint : mathHint(p);
+      const said = p.kind === "words" ? speakLabel(p.correct) : null;
+      const msg = p.kind === "words" ? "A resposta é " + p.correct + "." : p.kind === "school" ? p.hint : mathHint(p);
       h.textContent = "💡 " + msg;
-      if (isSpokenRun()) talk(msg);
+      if (isSpokenRun()) talk(p.kind === "words" ? (said ? "A resposta é " + said + "." : "Olha a dica.") : msg);
     } else if (kind === "clue") {
       const h = document.getElementById("hint-line");
       h.hidden = false;
