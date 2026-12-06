@@ -639,28 +639,37 @@
       if (done) done();
     };
     if (!text || !window.speechSynthesis) return finish();
+    // "|" separa partes ditas com uma pausa no meio (pergunta | resposta | resposta).
+    const parts = String(text).split("|").map((s) => s.trim()).filter(Boolean);
     const busy = speechSynthesis.speaking || speechSynthesis.pending;
     stopTalk();
     const id = talkId;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = (speakVoice && speakVoice.lang) || "pt-PT";
-    if (speakVoice) u.voice = speakVoice;
-    // Velocidade e tom normais: abrandar e subir o tom deixava a voz mais artificial.
-    u.rate = 0.95;
-    u.pitch = 1;
-    u.onend = finish;
-    u.onerror = finish;
-    lastUtter = u;
-    const go = () => {
+    const speakPart = (i) => {
       if (id !== talkId) return finish();
+      const u = new SpeechSynthesisUtterance(parts[i]);
+      u.lang = (speakVoice && speakVoice.lang) || "pt-PT";
+      if (speakVoice) u.voice = speakVoice;
+      // Velocidade e tom normais: abrandar e subir o tom deixava a voz mais artificial.
+      u.rate = 0.95;
+      u.pitch = 1;
+      let partDone = false;
+      const next = () => {
+        if (partDone) return;
+        partDone = true;
+        if (i + 1 < parts.length) setTimeout(() => speakPart(i + 1), i === 0 ? 900 : 650);
+        else finish();
+      };
+      u.onend = next;
+      u.onerror = next;
+      lastUtter = u;
       // O Safari às vezes fica "em pausa" depois de cancelar.
       if (speechSynthesis.paused) speechSynthesis.resume();
       speechSynthesis.speak(u);
+      setTimeout(next, Math.min(9000, 1200 + parts[i].length * 75));
     };
     // Falar logo a seguir a cancelar perde a frase no iPhone: espera um pouco.
-    if (busy) setTimeout(go, 120);
-    else go();
-    setTimeout(finish, Math.min(9000, 1200 + String(text).length * 75));
+    if (busy) setTimeout(() => speakPart(0), 120);
+    else speakPart(0);
   }
 
   function sayThen(text, fn) {
@@ -751,7 +760,7 @@
     if (p.kind === "school") return p.say;
     if (p.kind !== "words") return speakMath(p);
     if (!needsReadAnswers(p)) return p.say;
-    return p.say + " " + p.choices.map((c) => sayAnswer(p, speakLabel(c))).filter(Boolean).join(". ") + ".";
+    return [p.say].concat(p.choices.map((c) => sayAnswer(p, speakLabel(c))).filter(Boolean)).join(" | ");
   }
 
   function symbolOf(op) {
@@ -1211,7 +1220,8 @@
   // Nos trilhos falados, a voz diz o elogio (ou a resposta certa) e só depois
   // passa à pergunta seguinte. Nas contas fica calada e só espera um pouco.
   function afterChoice(text, fn, wait) {
-    const min = wait || (text.indexOf("A resposta") === 0 ? 900 : 650);
+    // Depois de acertar há tempo para ver o verde antes da pergunta seguinte.
+    const min = wait || (text.indexOf("A resposta") === 0 ? 1200 : 1300);
     // Os elogios ("Boa!", "Certo!") ficam só escritos; fala-se a resposta certa.
     const isAnswer = /^(A resposta|Olha)/.test(text);
     if (!isSpokenRun() || !isAnswer) {
@@ -1224,7 +1234,7 @@
     talk(text, () => {
       setTimeout(() => {
         if (run && run.problem === p && !screens.play.hidden) fn();
-      }, Math.max(150, min - (Date.now() - t0)));
+      }, Math.max(1000, min - (Date.now() - t0)));
     });
   }
 
@@ -1235,7 +1245,7 @@
     stopTalk();
     setTimeout(() => {
       if (run && run.problem === p && !screens.play.hidden && !run.busy) talk(fullQuestionSay(p));
-    }, 350);
+    }, 700);
   }
 
   function usePower() {

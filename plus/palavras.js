@@ -281,6 +281,14 @@
     return /^[^ ,]+$/.test(t.som) ? "a letra " + t.som : t.som;
   }
 
+  // O que se escreve no ecrã: a letra em si ("a letra P"), não o nome dela ("pê").
+  // Os templos de sons mostram o nome do templo ("ca, co, cu", "rr").
+  function somWrite(t) {
+    if (t.kind === "kwy") return "a letra K, W ou Y";
+    if (/^Letra /.test(t.name)) return "a letra " + t.letter.toUpperCase();
+    return t.name;
+  }
+
   // As palavras erradas não podem ter a letra do templo (nem com outro som),
   // para não confundir: no templo do "r entre vogais" não aparece MARTELO.
   function lacks(t, x) {
@@ -296,7 +304,7 @@
     if (wrong.length < 3) return null;
     const ex = exampleFor(t, [w].concat(wrong));
     const say = ex ? "Qual palavra começa como " + ex + "?" : "Qual palavra começa com " + somText(t) + "?";
-    return item("Qual começa com " + somText(t) + "?", "🔊", say, up(w), wrong.map(up), true);
+    return item("Qual palavra começa com " + somWrite(t) + "?", "🔊", say, up(w), wrong.map(up), true);
   }
 
   // Palavra de exemplo do templo que não seja nenhuma das escolhas.
@@ -314,7 +322,7 @@
     const say = t.kind === "kwy"
       ? "Qual palavra tem a letra capa, dâblio ou ípsilon?"
       : ex ? "Qual palavra tem o mesmo som que " + ex + "?" : "Qual palavra tem " + somText(t) + "?";
-    return item("Qual tem " + somText(t) + "?", "🔊", say, up(w), wrong.map(up), true);
+    return item("Qual palavra tem " + somWrite(t) + "?", "🔊", say, up(w), wrong.map(up), true);
   }
 
   function qGap(t) {
